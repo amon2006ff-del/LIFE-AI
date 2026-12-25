@@ -31,9 +31,6 @@ app.post("/api/chat", async (req, res) => {
       });
     }
 
-    const client = new OpenAI({
-      apiKey: process.env.OPENAI_API_KEY
-    });
 
     const safeHistory = Array.isArray(history)
       ? history.slice(-10).filter(item =>
