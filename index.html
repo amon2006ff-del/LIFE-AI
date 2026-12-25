@@ -231,7 +231,50 @@ save();
 function openAuth(){document.getElementById("modal").classList.add("open")}
 function closeAuth(){document.getElementById("modal").classList.remove("open")}
 function switchAuth(){register=!register;document.getElementById("authTitle").textContent=register?"Create your account":"Welcome back";document.getElementById("authSwitch").textContent=register?"Already have an account? Sign in":"Create an account"}
-function auth(){let email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(!email||password.length<6){alert("Enter a valid email and a password of at least 6 characters.");return}user={email};localStorage.setItem("lifeai_user",JSON.stringify(user));closeAuth();alert(register?"Demo account created.":"Signed in to this browser demo.");}
+async function auth(){
+  let email = document.getElementById("email").value.trim();
+  let password = document.getElementById("password").value;
+
+  if(!email || password.length < 6){
+    alert("Enter a valid email and a password of at least 6 characters.");
+    return;
+  }
+
+  try {
+    let result;
+
+    if(register){
+      result = await supabaseClient.auth.signUp({
+        email: email,
+        password: password
+      });
+    } else {
+      result = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+    }
+
+    if(result.error){
+      throw result.error;
+    }
+
+    if(register && !result.data.session){
+      alert("Account created! Please check your email to confirm your account.");
+      return;
+    }
+
+    user = { email: email };
+    localStorage.setItem("lifeai_user", JSON.stringify(user));
+
+    closeAuth();
+
+    alert(register ? "Account created successfully!" : "Welcome back to LIFE AI!");
+
+  } catch(error) {
+    alert(error.message);
+  }
+}
 render();
 </script>
 </body>
