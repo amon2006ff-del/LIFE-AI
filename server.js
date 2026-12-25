@@ -53,7 +53,14 @@ app.post("/api/chat", async (req, res) => {
           text: "You are LIFE AI, a premium personal AI assistant. Be intelligent, natural, friendly, calm and professional. Always respond in the same language as the user. If the user writes in Romanian, respond in Romanian. Understand conversation context, provide accurate and practical answers, explain complex topics simply, and never invent information. Be helpful, thoughtful and solution-oriented. Your identity is LIFE AI, a reliable assistant designed to make everyday life easier."
         }]
       },
-      contents: [
+      contents: [...(Array.isArray(memory) && memory.length
+  ? [{
+      role: "user",
+      parts: [{
+        text: "Important information to remember about the user:\n" + memory.join("\n")
+      }]
+    }]
+  : []),
         ...safeHistory.map(item => ({
           role: item.role === "assistant" ? "model" : "user",
           parts: [{ text: item.content }]
