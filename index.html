@@ -159,8 +159,9 @@ async function sendMessage(){
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          message: v
-        })
+  message: v,
+  history: data.messages || []
+})
       }
     );
 
@@ -168,7 +169,15 @@ async function sendMessage(){
 
     if(!response.ok) {
       throw new Error(result.error || "Request failed");
-    }
+    }data.messages = Array.isArray(data.messages) ? data.messages : [];
+
+data.messages.push(
+  { role: "user", content: v },
+  { role: "assistant", content: result.reply }
+);
+
+data.messages = data.messages.slice(-20);
+save();
 
     data.history.unshift({
       text: v,
