@@ -151,6 +151,24 @@ ${tile("◷","History","Return to your thoughts","History")}
 </div>`;
 else if(current==="Projects"||current==="Goals"||current==="Library")collection(a,current);
 else if(current==="History")a.innerHTML=`<div class="eyebrow">YOUR ACTIVITY</div><h1>Conversation history</h1><p>Return to previous conversations.</p>${list(data.history,"history")}`;
+  else if(current==="Memory")a.innerHTML=`
+<div class="eyebrow">YOUR PERSONAL INTELLIGENCE</div>
+<h1>What LIFE AI remembers.</h1>
+<p>Manage the information your personal assistant remembers about you.</p>
+<div class="card">
+  <h2>Saved memories</h2>
+  ${data.memory.length
+    ? data.memory.map((item,i)=>`
+      <div class="card">
+        <p>${escapeHTML(item)}</p>
+        <button class="action" onclick="editMemory(${i})">Edit</button>
+        <button class="action" onclick="deleteMemory(${i})">Delete</button>
+      </div>
+    `).join("")
+    : "<p class='muted'>No saved memories yet.</p>"
+  }
+</div>
+<button class="action" onclick="clearMemory()">Clear all memories</button>`;
 else if(current==="Subscription")a.innerHTML=`<div class="eyebrow">MEMBERSHIP</div><h1>More room to think.</h1><p>Choose the experience that fits your ambitions.</p><div class="card"><div class="eyebrow">01 · FREE</div><h2>Essential</h2><p>Explore the LIFE AI experience.</p><p>• Basic AI access<br>• Personal workspace<br>• Projects and goals</p></div><div class="card"><div class="eyebrow">02 · PREMIUM</div><h2>Unlimited potential.</h2><p>Designed for people who want more from their personal assistant.</p><p>• Higher AI usage limits<br>• Advanced capabilities<br>• Expanded workspace</p><button class="action" onclick="alert('Premium payments will be activated when the secure payment system is connected.')">Explore Premium</button></div><p class="muted">Subscriptions are a preview. No payment is processed.</p>`;
 else if(current==="Settings")a.innerHTML=`<div class="eyebrow">PERSONAL PREFERENCES</div><h1>Settings</h1><div class="card"><h2>Account</h2><p>${user?user.email:"Not signed in"}</p><button class="action" onclick="openAuth()">${user?"Switch account":"Sign in"}</button></div><div class="card"><h2>Appearance</h2><p>Luxury Minimal · Dark</p></div><button class="action" onclick="localStorage.clear();location.reload()">Reset local demo data</button>`;
 else a.innerHTML=`<div class="eyebrow">YOUR CONTROL</div><h1>Privacy & trust.</h1><div class="card"><h2>Your information</h2><p>This preview stores demo content locally in your browser. It is not yet connected to a secure user database.</p></div><div class="card"><h2>Data and security</h2><p>Real account security, data export and deletion controls will be implemented with the production backend.</p></div>`;
