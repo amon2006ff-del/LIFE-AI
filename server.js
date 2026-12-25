@@ -85,9 +85,6 @@ if (!reply) {
 
 res.json({ reply });
 
-    res.json({
-      reply: response.output_text
-    });
 
   } catch (error) {
     console.error("LIFE AI error:", error.message);
