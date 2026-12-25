@@ -171,9 +171,11 @@ async function sendMessage(){
 
     const result = await response.json();
 
-    if(!response.ok) {
-      throw new Error(result.error || "Request failed");
-    }const rememberMatch = v.match(/(?:ține minte că|remember that)\s*(.+)/i);
+    if (!response.ok) {
+  throw new Error(result.error || "Request failed");
+}
+
+const rememberMatch = v.match(/(?:ține minte că|remember that)\s*(.+)/i);
 
 if (rememberMatch) {
   const fact = rememberMatch[1].trim();
@@ -183,7 +185,8 @@ if (rememberMatch) {
     save();
   }
 }
-    data.messages = Array.isArray(data.messages) ? data.messages : [];
+
+data.messages = Array.isArray(data.messages) ? data.messages : [];
 
 data.messages.push(
   { role: "user", content: v },
