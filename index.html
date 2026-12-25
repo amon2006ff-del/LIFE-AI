@@ -130,6 +130,43 @@ function toggleMenu(){document.getElementById("drawer").classList.toggle("open")
 function showPage(p){current=p;toggleMenuIfOpen();render()}
 function toggleMenuIfOpen(){document.getElementById("drawer").classList.remove("open")}
 function nav(){document.getElementById("navs").innerHTML=pages.map((p,i)=>`<button class="nav ${current===p?"active":""}" onclick="showPage('${p}')"><span>${icons[i]}</span>${p==="Subscription"?"Subscription & Benefits":p}</button>`).join("")}
+  function editMemory(index){
+  const updated = prompt("Edit this memory:", data.memory[index]);
+
+  if(updated === null) return;
+
+  const value = updated.trim();
+
+  if(!value) {
+    alert("Memory cannot be empty.");
+    return;
+  }
+
+  data.memory[index] = value;
+  save();
+  render();
+}
+
+function deleteMemory(index){
+  if(!confirm("Delete this memory?")) return;
+
+  data.memory.splice(index, 1);
+  save();
+  render();
+}
+
+function clearMemory(){
+  if(!data.memory.length) {
+    alert("There are no saved memories.");
+    return;
+  }
+
+  if(!confirm("Delete all saved memories?")) return;
+
+  data.memory = [];
+  save();
+  render();
+}
 function render(){
 nav();let a=document.getElementById("app");
 if(current==="Assistant")a.innerHTML=`
