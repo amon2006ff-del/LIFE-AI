@@ -39,15 +39,51 @@ app.post("/api/chat", async (req, res) => {
         )
       : [];
 
-    const response = await client.responses.create({
-      model: "gpt-5.5",
-      instructions:
-        "You are LIFE AI, a helpful, intelligent and reliable personal AI assistant. Give clear, useful and thoughtful answers.",
-      input: [
-        ...safeHistory,
-        { role: "user", content: message.trim() }
+    const geminiResponse = await fetch(
+  "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-goog-api-key": process.env.GEMINI_API_KEY
+    },
+    body: JSON.stringify({
+      systemInstruction: {
+        parts: [{
+          text: "You are LIFE AI, a helpful, intelligent and reliable personal AI assistant. Give clear, useful and thoughtful answers."
+        }]
+      },
+      contents: [
+        ...safeHistory.map(item => ({
+          role: item.role === "assistant" ? "model" : "user",
+          parts: [{ text: item.content }]
+        })),
+        {
+          role: "user",
+          parts: [{ text: message.trim() }]
+        }
       ]
-    });
+    })
+  }
+);
+
+const geminiData = await geminiResponse.json();
+
+if (!geminiResponse.ok) {
+  throw new Error(
+    geminiData.error?.message || "Gemini request failed"
+  );
+}
+
+const reply = geminiData.candidates?.[0]?.content?.parts
+  ?.map(part => part.text || "")
+  .join("");
+
+if (!reply) {
+  throw new Error("Gemini returned an empty response.");
+}
+
+res.json({ reply });
 
     res.json({
       reply: response.output_text
