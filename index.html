@@ -134,7 +134,70 @@ function saveItem(key){let v=document.getElementById("newItem").value.trim();if(
 function list(items,key){if(!items.length)return `<div class="card muted">Nothing here yet. Your space is ready when you are.</div>`;return `<div class="card">${items.map((x,i)=>`<div class="item"><strong>${escapeHTML(x.text||x)}</strong><small>${x.date||""} <button class="action" style="float:right;padding:4px 8px" onclick="removeItem('${key}',${i})">Delete</button></small></div>`).join("")}</div>`}
 function removeItem(key,i){data[key].splice(i,1);save();render()}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function sendMessage(){let box=document.getElementById("message"),v=box.value.trim();if(!v)return;data.history.unshift({text:v,date:new Date().toLocaleString()});save();document.getElementById("reply").innerHTML=`<div class="card"><div class="eyebrow">MESSAGE RECEIVED</div><p>${escapeHTML(v)}</p><p class="muted">The AI connection is not active yet. We'll connect the secure AI service in the next development step.</p></div>`;box.value=""}
+async function sendMessage(){
+  let box = document.getElementById("message");
+  let v = box.value.trim();
+
+  if(!v) return;
+
+  const reply = document.getElementById("reply");
+
+  box.disabled = true;
+
+  reply.innerHTML = `
+    <div class="card">
+      <div class="eyebrow">LIFE AI</div>
+      <p>Thinking...</p>
+    </div>`;
+
+  try {
+    const response = await fetch(
+      "https://life-ai-backend-6xc3.onrender.com/api/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: v
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if(!response.ok) {
+      throw new Error(result.error || "Request failed");
+    }
+
+    data.history.unshift({
+      text: v,
+      date: new Date().toLocaleString()
+    });
+
+    save();
+
+    reply.innerHTML = `
+      <div class="card">
+        <div class="eyebrow">LIFE AI RESPONSE</div>
+        <p>${escapeHTML(result.reply)}</p>
+      </div>`;
+
+    box.value = "";
+
+  } catch(error) {
+    reply.innerHTML = `
+      <div class="card">
+        <div class="eyebrow">CONNECTION ERROR</div>
+        <p>Unable to connect. Please try again.</p>
+      </div>`;
+
+    console.error(error);
+
+  } finally {
+    box.disabled = false;
+  }
+}
 function openAuth(){document.getElementById("modal").classList.add("open")}
 function closeAuth(){document.getElementById("modal").classList.remove("open")}
 function switchAuth(){register=!register;document.getElementById("authTitle").textContent=register?"Create your account":"Welcome back";document.getElementById("authSwitch").textContent=register?"Already have an account? Sign in":"Create an account"}
