@@ -164,6 +164,7 @@ async function sendMessage(){
         body: JSON.stringify({
   message: v,
   history: data.messages || []
+  memory: data.memory || []
 })
       }
     );
