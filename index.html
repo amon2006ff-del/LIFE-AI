@@ -1,1 +1,146 @@
 
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111214">
+<title>LIFE AI — Your Personal Intelligence</title>
+<style>
+:root{--bg:#111214;--panel:#191a1d;--panel2:#202125;--line:#303136;--white:#eeeae2;--muted:#929198;--silver:#c4c3c0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 19px;position:sticky;top:0;background:#111214f5;z-index:5}
+.logo{font-family:Georgia,serif;font-size:23px;letter-spacing:2px}
+.logo small{font:9px Arial;display:block;letter-spacing:3px;color:var(--muted);margin-top:3px}
+.iconbtn{background:none;border:1px solid var(--line);color:var(--white);border-radius:12px;width:42px;height:42px;font-size:19px}
+main{max-width:760px;margin:auto;padding:28px 19px 110px}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase}
+h1{font:36px Georgia,serif;font-weight:400;line-height:1.15;margin:12px 0}
+h2{font:25px Georgia,serif;font-weight:400}
+p{color:var(--muted);line-height:1.6}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:18px;margin:13px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:22px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;text-align:left;color:var(--white);min-height:110px}
+.tile b{display:block;font:19px Georgia,serif;margin:13px 0 5px}
+.tile span{font-size:12px;color:var(--muted)}
+.chatbox{border:1px solid #44454a;background:var(--panel);border-radius:17px;padding:13px;margin-top:25px}
+textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color:var(--white);border:0;outline:0;padding:8px}
+.send{background:var(--silver);color:#171719;border:0;border-radius:11px;padding:11px 17px;font-weight:600}
+.chatrow{display:flex;justify-content:space-between;align-items:center}
+.sectiontop{display:flex;justify-content:space-between;align-items:center}
+.action{background:transparent;color:var(--silver);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
+.item{padding:15px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.item strong{font-weight:500}
+.item small{display:block;color:var(--muted);margin-top:6px}
+.field{width:100%;padding:14px;background:#111214;border:1px solid var(--line);border-radius:10px;color:white;margin:8px 0}
+#drawer{position:fixed;inset:0;background:#0009;z-index:10;display:none}
+#drawer.open{display:block}
+.sidebar{width:min(310px,85vw);height:100%;background:#17181b;border-right:1px solid var(--line);padding:24px;overflow:auto}
+.nav{width:100%;text-align:left;background:none;border:0;color:#c5c3c0;padding:14px 9px;border-radius:10px;font-size:14px}
+.nav.active,.nav:hover{background:#292a2e;color:white}
+.nav span{display:inline-block;width:29px;color:#a8a6a2}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#111214f5;border-top:1px solid var(--line);padding:12px;text-align:center;color:var(--muted);font-size:10px;letter-spacing:2px}
+#modal{display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:20px}
+#modal.open{display:flex}
+.modalbox{background:#1b1c20;border:1px solid var(--line);border-radius:18px;padding:23px;width:100%;max-width:390px}
+.muted{color:var(--muted);font-size:12px}
+.hidden{display:none}
+@media(min-width:650px){main{padding-top:48px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header>
+<button class="iconbtn" onclick="toggleMenu()">☰</button>
+<div class="logo">LIFE AI<small>YOUR PERSONAL INTELLIGENCE</small></div>
+<button class="iconbtn" onclick="openAuth()">♙</button>
+</header>
+
+<div id="drawer" onclick="if(event.target===this)toggleMenu()">
+<div class="sidebar">
+<div class="logo">LIFE AI<small>YOUR PERSONAL SPACE</small></div>
+<p class="muted">NAVIGATION</p>
+<div id="navs"></div>
+<div class="card" style="margin-top:28px">
+<div class="eyebrow">YOUR PLAN</div>
+<h2>Free access</h2>
+<p>Explore your personal AI space.</p>
+<button class="action" onclick="showPage('Subscription');toggleMenu()">Explore Premium ↗</button>
+</div>
+</div>
+</div>
+
+<main id="app"></main>
+<div class="bottom">LIFE AI · BUILT AROUND YOUR LIFE</div>
+
+<div id="modal">
+<div class="modalbox">
+<div class="sectiontop"><h2 id="authTitle">Welcome back</h2><button class="iconbtn" onclick="closeAuth()">×</button></div>
+<p>Access your personal LIFE AI space.</p>
+<input class="field" id="email" placeholder="Email address" type="email">
+<input class="field" id="password" placeholder="Password" type="password">
+<button class="send" style="width:100%;margin-top:12px" onclick="auth()">Continue</button>
+<p class="muted" id="authSwitch" onclick="switchAuth()" style="cursor:pointer;text-align:center">Create an account</p>
+<p class="muted">Demo mode: account data stays in this browser.</p>
+</div>
+</div>
+
+<script>
+const pages=["Assistant","Projects","Goals","Library","History","Subscription","Settings","Privacy"];
+const icons=["✧","▧","◎","▤","◷","◇","⚙","⌑"];
+let current="Assistant",register=false;
+let data=JSON.parse(localStorage.getItem("lifeai_data")||'{"projects":[],"goals":[],"library":[],"history":[]}');
+let user=JSON.parse(localStorage.getItem("lifeai_user")||"null");
+function save(){localStorage.setItem("lifeai_data",JSON.stringify(data))}
+function toggleMenu(){document.getElementById("drawer").classList.toggle("open")}
+function showPage(p){current=p;toggleMenuIfOpen();render()}
+function toggleMenuIfOpen(){document.getElementById("drawer").classList.remove("open")}
+function nav(){document.getElementById("navs").innerHTML=pages.map((p,i)=>`<button class="nav ${current===p?"active":""}" onclick="showPage('${p}')"><span>${icons[i]}</span>${p==="Subscription"?"Subscription & Benefits":p}</button>`).join("")}
+function render(){
+nav();let a=document.getElementById("app");
+if(current==="Assistant")a.innerHTML=`
+<div class="eyebrow">A MORE INTELLIGENT WAY TO LIVE</div>
+<h1>Your life.<br><i>In better focus.</i></h1>
+<p>A personal space to think clearly, plan confidently and move forward.</p>
+<div class="chatbox">
+<div class="eyebrow">LIFE AI ASSISTANT</div>
+<textarea id="message" placeholder="What would you like to work on today?"></textarea>
+<div class="chatrow"><span class="muted">Your personal intelligence</span><button class="send" onclick="sendMessage()">Send ↗</button></div>
+</div>
+<div id="reply"></div>
+<div class="eyebrow" style="margin-top:30px">YOUR PERSONAL SPACE</div>
+<div class="grid">
+${tile("▧","Projects","Organise your ideas","Projects")}
+${tile("◎","Goals","Move with intention","Goals")}
+${tile("▤","Library","Your saved knowledge","Library")}
+${tile("◷","History","Return to your thoughts","History")}
+</div>`;
+else if(current==="Projects"||current==="Goals"||current==="Library")collection(a,current);
+else if(current==="History")a.innerHTML=`<div class="eyebrow">YOUR ACTIVITY</div><h1>Conversation history</h1><p>Return to previous conversations.</p>${list(data.history,"history")}`;
+else if(current==="Subscription")a.innerHTML=`<div class="eyebrow">MEMBERSHIP</div><h1>More room to think.</h1><p>Choose the experience that fits your ambitions.</p><div class="card"><div class="eyebrow">01 · FREE</div><h2>Essential</h2><p>Explore the LIFE AI experience.</p><p>• Basic AI access<br>• Personal workspace<br>• Projects and goals</p></div><div class="card"><div class="eyebrow">02 · PREMIUM</div><h2>Unlimited potential.</h2><p>Designed for people who want more from their personal assistant.</p><p>• Higher AI usage limits<br>• Advanced capabilities<br>• Expanded workspace</p><button class="action" onclick="alert('Premium payments will be activated when the secure payment system is connected.')">Explore Premium</button></div><p class="muted">Subscriptions are a preview. No payment is processed.</p>`;
+else if(current==="Settings")a.innerHTML=`<div class="eyebrow">PERSONAL PREFERENCES</div><h1>Settings</h1><div class="card"><h2>Account</h2><p>${user?user.email:"Not signed in"}</p><button class="action" onclick="openAuth()">${user?"Switch account":"Sign in"}</button></div><div class="card"><h2>Appearance</h2><p>Luxury Minimal · Dark</p></div><button class="action" onclick="localStorage.clear();location.reload()">Reset local demo data</button>`;
+else a.innerHTML=`<div class="eyebrow">YOUR CONTROL</div><h1>Privacy & trust.</h1><div class="card"><h2>Your information</h2><p>This preview stores demo content locally in your browser. It is not yet connected to a secure user database.</p></div><div class="card"><h2>Data and security</h2><p>Real account security, data export and deletion controls will be implemented with the production backend.</p></div>`;
+}
+function tile(icon,title,desc,page){return `<button class="tile" onclick="showPage('${page}')">${icon}<b>${title}</b><span>${desc}</span></button>`}
+function collection(el,type){
+let key=type.toLowerCase(),label=type==="Library"?"Save a note":"Add "+(type==="Projects"?"a project":"a goal");
+el.innerHTML=`<div class="eyebrow">YOUR PERSONAL SPACE</div><div class="sectiontop"><h1>${type}</h1><button class="action" onclick="addItem('${key}')">+ Add</button></div><p>${type==="Projects"?"Give your ideas a place to grow.":type==="Goals"?"Small steps. Meaningful progress.":"Keep useful thoughts close."}</p><div class="card"><p>${label}</p><input class="field" id="newItem" placeholder="${type==="Library"?"Write a note...":"Give it a name..."}"><button class="send" onclick="saveItem('${key}')">Save</button></div>${list(data[key],key)}`;
+}
+function addItem(key){document.getElementById("newItem")?.focus()}
+function saveItem(key){let v=document.getElementById("newItem").value.trim();if(!v)return;data[key].push({text:v,date:new Date().toLocaleDateString()});save();render()}
+function list(items,key){if(!items.length)return `<div class="card muted">Nothing here yet. Your space is ready when you are.</div>`;return `<div class="card">${items.map((x,i)=>`<div class="item"><strong>${escapeHTML(x.text||x)}</strong><small>${x.date||""} <button class="action" style="float:right;padding:4px 8px" onclick="removeItem('${key}',${i})">Delete</button></small></div>`).join("")}</div>`}
+function removeItem(key,i){data[key].splice(i,1);save();render()}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function sendMessage(){let box=document.getElementById("message"),v=box.value.trim();if(!v)return;data.history.unshift({text:v,date:new Date().toLocaleString()});save();document.getElementById("reply").innerHTML=`<div class="card"><div class="eyebrow">MESSAGE RECEIVED</div><p>${escapeHTML(v)}</p><p class="muted">The AI connection is not active yet. We'll connect the secure AI service in the next development step.</p></div>`;box.value=""}
+function openAuth(){document.getElementById("modal").classList.add("open")}
+function closeAuth(){document.getElementById("modal").classList.remove("open")}
+function switchAuth(){register=!register;document.getElementById("authTitle").textContent=register?"Create your account":"Welcome back";document.getElementById("authSwitch").textContent=register?"Already have an account? Sign in":"Create an account"}
+function auth(){let email=document.getElementById("email").value.trim(),password=document.getElementById("password").value;if(!email||password.length<6){alert("Enter a valid email and a password of at least 6 characters.");return}user={email};localStorage.setItem("lifeai_user",JSON.stringify(user));closeAuth();alert(register?"Demo account created.":"Signed in to this browser demo.");}
+render();
+</script>
+</body>
+</html>
+
