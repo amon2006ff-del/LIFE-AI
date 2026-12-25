@@ -173,7 +173,17 @@ async function sendMessage(){
 
     if(!response.ok) {
       throw new Error(result.error || "Request failed");
-    }data.messages = Array.isArray(data.messages) ? data.messages : [];
+    }const rememberMatch = v.match(/(?:ține minte că|remember that)\s*(.+)/i);
+
+if (rememberMatch) {
+  const fact = rememberMatch[1].trim();
+
+  if (fact && !data.memory.includes(fact)) {
+    data.memory.push(fact);
+    save();
+  }
+}
+    data.messages = Array.isArray(data.messages) ? data.messages : [];
 
 data.messages.push(
   { role: "user", content: v },
