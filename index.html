@@ -92,6 +92,10 @@ textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color
 const pages=["Assistant","Projects","Goals","Library","History","Subscription","Settings","Privacy"];
 const icons=["✧","▧","◎","▤","◷","◇","⚙","⌑"];
 let current="Assistant",register=false;
+  const supabaseClient = window.supabase.createClient(
+  "https://abbbcsirxdxuvyewafui.supabase.co",
+  "sb_publishable_00Jx22KTH8admci0-uYnHA_69qy4K5x"
+);
 let data=JSON.parse(localStorage.getItem("lifeai_data")||'{"projects":[],"goals":[],"library":[],"history":[],"messages":[],"memory":[]}');
 
 data.messages = data.messages || [];
