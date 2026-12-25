@@ -16,6 +16,7 @@ app.get("/health", (req, res) => {
 });
 
 app.post("/api/chat", async (req, res) => {
+  console.log("LIFE AI CHAT REQUEST RECEIVED");
   try {
     const { message, history = [] } = req.body;
 
