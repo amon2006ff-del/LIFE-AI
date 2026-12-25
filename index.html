@@ -167,6 +167,32 @@ function clearMemory(){
   save();
   render();
 }
+  function exportData(){
+  const exportContent = {
+    product: "LIFE AI",
+    exportedAt: new Date().toISOString(),
+    projects: data.projects || [],
+    goals: data.goals || [],
+    library: data.library || [],
+    history: data.history || [],
+    messages: data.messages || [],
+    memory: data.memory || []
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(exportContent, null, 2)],
+    { type: "application/json" }
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download = "LIFE-AI-My-Data.json";
+  link.click();
+
+  URL.revokeObjectURL(url);
+}
 function render(){
 nav();let a=document.getElementById("app");
 if(current==="Assistant")a.innerHTML=`
