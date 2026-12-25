@@ -279,19 +279,58 @@ async function auth(){
       });
     }
 
-    if(result.error){
-      throw result.error;
-    }
+    if(result.error) throw result.error;
 
     if(register && !result.data.session){
       alert("Account created! Please check your email to confirm your account.");
       return;
     }
 
+    const authUser = result.data.user;
+
+    const { data: cloudRecord, error } = await supabaseClient
+      .from("lifeai_data")
+      .select("data")
+      .eq("user_id", authUser.id)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    const previousOwner = localStorage.getItem("lifeai_data_owner");
+
+    if(cloudRecord){
+      data = {
+        projects: [],
+        goals: [],
+        library: [],
+        history: [],
+        messages: [],
+        memory: [],
+        ...cloudRecord.data
+      };
+    } else if(previousOwner && previousOwner !== authUser.id){
+      data = {
+        projects: [],
+        goals: [],
+        library: [],
+        history: [],
+        messages: [],
+        memory: []
+      };
+    }
+
+    localStorage.setItem("lifeai_data_owner", authUser.id);
+    localStorage.setItem("lifeai_data", JSON.stringify(data));
+
     user = { email: email };
     localStorage.setItem("lifeai_user", JSON.stringify(user));
 
+    if(!cloudRecord){
+      await save();
+    }
+
     closeAuth();
+    render();
 
     alert(register ? "Account created successfully!" : "Welcome back to LIFE AI!");
 
