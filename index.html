@@ -285,6 +285,10 @@ else a.innerHTML=`<div class="card">
   <h2>Data and security</h2>
   <p>Your information belongs to you. Download a copy of your LIFE AI data whenever you need it.</p>
   <button class="action" onclick="exportData()">Export my data ↓</button>
+
+  <button class="action" onclick="deleteAccount()" style="border-color:#8b4545;color:#d98b8b;margin-top:12px">
+    Delete my account permanently
+  </button>
 </div>`;
 }
 function tile(icon,title,desc,page){return `<button class="tile" onclick="showPage('${page}')">${icon}<b>${title}</b><span>${desc}</span></button>`}
