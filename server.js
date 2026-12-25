@@ -110,7 +110,48 @@ res.json({ reply });
     });
   }
 });
+app.delete("/api/account", async (req, res) => {
+  try {
+    const authHeader = req.headers.authorization || "";
+    const token = authHeader.startsWith("Bearer ")
+      ? authHeader.slice(7)
+      : "";
 
+    if (!token) {
+      return res.status(401).json({
+        error: "Authentication required."
+      });
+    }
+
+    const { data: userData, error: authError } =
+      await supabaseAdmin.auth.getUser(token);
+
+    if (authError || !userData.user) {
+      return res.status(401).json({
+        error: "Invalid session."
+      });
+    }
+
+    const { error: deleteError } =
+      await supabaseAdmin.auth.admin.deleteUser(
+        userData.user.id
+      );
+
+    if (deleteError) throw deleteError;
+
+    res.json({
+      success: true,
+      message: "Account deleted successfully."
+    });
+
+  } catch (error) {
+    console.error("Account deletion error:", error.message);
+
+    res.status(500).json({
+      error: "Unable to delete account."
+    });
+  }
+});
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, "0.0.0.0", () => {
