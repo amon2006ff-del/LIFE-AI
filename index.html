@@ -92,7 +92,10 @@ textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color
 const pages=["Assistant","Projects","Goals","Library","History","Subscription","Settings","Privacy"];
 const icons=["✧","▧","◎","▤","◷","◇","⚙","⌑"];
 let current="Assistant",register=false;
-let data=JSON.parse(localStorage.getItem("lifeai_data")||'{"projects":[],"goals":[],"library":[],"history":[]}');
+let data=JSON.parse(localStorage.getItem("lifeai_data")||'{"projects":[],"goals":[],"library":[],"history":[],"messages":[],"memory":[]}');
+
+data.messages = data.messages || [];
+data.memory = data.memory || [];
 let user=JSON.parse(localStorage.getItem("lifeai_user")||"null");
 function save(){localStorage.setItem("lifeai_data",JSON.stringify(data))}
 function toggleMenu(){document.getElementById("drawer").classList.toggle("open")}
