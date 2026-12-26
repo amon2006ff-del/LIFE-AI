@@ -323,8 +323,8 @@ ${tile("◷","History","Return to your thoughts","History")}
         ? data.tasks.map((task,i)=>`
           <div class="card">
             <p>${task.done ? "✓" : "○"} ${escapeHTML(task.text)}</p>
-${task.date ? `<p class="muted">Deadline: ${task.date}</p>` : ""}
-<p class="muted">Priority: ${task.priority || "Medium"}</p>
+${task.date ? `<p class="muted">Deadline: ${task.date ? "<p class='muted'>Deadline: " + escapeHTML(task.date) + "</p>" : ""}
+<p class="muted">Priority: ${escapeHTML(task.priority || "Medium")}</p>
             <button class="action" onclick="toggleTask(${i})">
               ${task.done ? "Mark as active" : "Complete"}
             </button>
