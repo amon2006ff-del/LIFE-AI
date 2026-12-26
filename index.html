@@ -243,6 +243,7 @@ function clearMemory(){
   const input = document.getElementById("organizerTaskInput");
   const value = input.value.trim();
 const date = document.getElementById("organizerTaskDate").value;
+    const priority = document.getElementById("organizerTaskPriority").value;
   if(!value) return;
 
   data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
@@ -250,6 +251,7 @@ const date = document.getElementById("organizerTaskDate").value;
   data.tasks.push({
   text: value,
   date: date,
+  priority: priority,
   done: false,
   createdAt: new Date().toISOString()
 });
@@ -304,6 +306,11 @@ ${tile("◷","History","Return to your thoughts","History")}
         type="text"
         placeholder="What do you need to do?">
 <input id="organizerTaskDate" type="date" class="field">
+<select id="organizerTaskPriority" class="field">
+  <option value="Low">Low priority</option>
+  <option value="Medium" selected>Medium priority</option>
+  <option value="High">High priority</option>
+</select>
       <button class="action" onclick="addTask()">
         + Add task
       </button>
@@ -316,6 +323,8 @@ ${tile("◷","History","Return to your thoughts","History")}
         ? data.tasks.map((task,i)=>`
           <div class="card">
             <p>${task.done ? "✓" : "○"} ${escapeHTML(task.text)}</p>
+${task.date ? `<p class="muted">Deadline: ${task.date}</p>` : ""}
+<p class="muted">Priority: ${task.priority || "Medium"}</p>
             <button class="action" onclick="toggleTask(${i})">
               ${task.done ? "Mark as active" : "Complete"}
             </button>
