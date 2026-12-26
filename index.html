@@ -162,10 +162,11 @@ let current="Assistant",register=false;
   "https://abbbcsirxdxuvyewafui.supabase.co",
   "sb_publishable_00Jx22KTH8admci0-uYnHA_69qy4K5x"
 );
-let data=JSON.parse(localStorage.getItem("lifeai_data")||'{"projects":[],"goals":[],"library":[],"history":[],"messages":[],"memory":[]}');
+let data=JSON.parse(localStorage.getItem("lifeai_data")||'{"projects":[],"goals":[],"library":[],"history":[],"messages":[],"memory":[],"conversations":[]}');
 
 data.messages = data.messages || [];
 data.memory = data.memory || [];
+data.conversations = data.conversations || [];
 let user=JSON.parse(localStorage.getItem("lifeai_user")||"null");
 async function save(){
   localStorage.setItem("lifeai_data",JSON.stringify(data));
@@ -192,6 +193,42 @@ async function save(){
     console.error("Cloud error:", error);
   }
 }
+  function prepareFreshChat(){
+  data.conversations = Array.isArray(data.conversations)
+    ? data.conversations : [];
+
+  data.messages = Array.isArray(data.messages)
+    ? data.messages : [];
+
+  if(data.messages.length){
+    const alreadyArchived = data.conversations.some(c =>
+      Array.isArray(c.messages) &&
+      data.messages.length <= c.messages.length &&
+      JSON.stringify(c.messages.slice(-data.messages.length)) ===
+      JSON.stringify(data.messages)
+    );
+
+    if(!alreadyArchived){
+      const firstMessage = data.messages.find(m => m.role === "user");
+
+      data.conversations.unshift({
+        id: Date.now().toString(),
+        title: firstMessage
+          ? firstMessage.content.slice(0, 40)
+          : "Previous conversation",
+        date: new Date().toLocaleString(),
+        messages: [...data.messages]
+      });
+    }
+  }
+
+  data.messages = [];
+  data.activeConversationId = null;
+
+  save();
+}
+
+prepareFreshChat();
 function toggleMenu(){document.getElementById("drawer").classList.toggle("open")}
 function showPage(p){current=p;toggleMenuIfOpen();render()}
 function toggleMenuIfOpen(){document.getElementById("drawer").classList.remove("open")}
@@ -473,8 +510,37 @@ async function sendMessage(){
 
   if(!v || box.disabled) return;
 
-  const conversationHistory = [...(data.messages || [])];
+  data.conversations = Array.isArray(data.conversations)
+  ? data.conversations : [];
 
+if(!data.activeConversationId){
+  data.activeConversationId = Date.now().toString();
+  data.conversations.unshift({
+    id: data.activeConversationId,
+    title: v.slice(0, 40),
+    date: new Date().toLocaleString(),
+    messages: []
+  });
+}
+
+let activeConversation = data.conversations.find(
+  c => c.id === data.activeConversationId
+);
+
+if(!activeConversation){
+  data.activeConversationId = Date.now().toString();
+
+  activeConversation = {
+    id: data.activeConversationId,
+    title: "New conversation",
+    date: new Date().toLocaleString(),
+    messages: []
+  };
+
+  data.conversations.unshift(activeConversation);
+}
+
+const conversationHistory = [...activeConversation.messages];
   box.value = "";
   box.disabled = true;
 
@@ -495,10 +561,15 @@ async function sendMessage(){
 
   data.messages = Array.isArray(data.messages) ? data.messages : [];
 
-  data.messages.push({
-    role: "user",
-    content: v
-  });
+  activeConversation.messages.push({
+  role: "user",
+  content: v
+});
+
+data.messages.push({
+  role: "user",
+  content: v
+});
 
   save();
 
@@ -538,10 +609,17 @@ async function sendMessage(){
 
     assistantMessage.textContent = result.reply;
 
-    data.messages.push({
-      role: "assistant",
-      content: result.reply
-    });
+    activeConversation.messages.push({
+  role: "assistant",
+  content: result.reply
+});
+
+data.messages.push({
+  role: "assistant",
+  content: result.reply
+});
+
+activeConversation.title = activeConversation.title || v.slice(0, 40);
 
     data.messages = data.messages.slice(-20);
 
