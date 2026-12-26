@@ -610,6 +610,14 @@ data.messages.push({
   save();
 
   try {
+    const { data: sessionData } =
+  await supabaseClient.auth.getSession();
+
+const accessToken = sessionData.session?.access_token;
+
+if(!accessToken){
+  throw new Error("Please sign in to use LIFE AI.");
+}
     const response = await fetch(
       "https://life-ai-backend-6xc3.onrender.com/api/chat",
       {
