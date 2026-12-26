@@ -342,7 +342,9 @@ function deleteTask(index){
 }function setTaskFilter(filter){
   data.taskFilter = filter;
   render();
-}
+}window.onerror = function(message, source, line, column){
+  alert("LIFE AI ERROR: " + message + " | Line: " + line);
+};
 function render(){
 nav();let a=document.getElementById("app");
 if(current==="Assistant"){
