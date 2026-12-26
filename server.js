@@ -112,6 +112,10 @@ const safeRecall = archivedConversations
         content: message.content.slice(0, 1200)
       }))
   }));
+    console.log(
+  "SMART RECALL MATCH COUNT:",
+  safeRecall.length
+);
     const safeHistory = Array.isArray(history)
       ? history.slice(-10).filter(item =>
           ["user", "assistant"].includes(item.role) &&
