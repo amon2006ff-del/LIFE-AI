@@ -273,6 +273,9 @@ function deleteTask(index){
   data.tasks.splice(index, 1);
   save();
   render();
+}function setTaskFilter(filter){
+  data.taskFilter = filter;
+  render();
 }
 function render(){
 nav();let a=document.getElementById("app");
@@ -318,25 +321,38 @@ ${tile("◷","History","Return to your thoughts","History")}
     </div>
 
     <div class="card">
-      <h2>Today's activities</h2>
-      ${
-        data.tasks.length
-        ? data.tasks.map((task,i)=>`
-          <div class="card">
-            <p>${task.done ? "✓" : "○"} ${escapeHTML(task.text)}</p>
-${task.date ? "<p class='muted'>Deadline: " + escapeHTML(task.date) + "</p>" : ""}
-<p class="muted">Priority: ${escapeHTML(task.priority || "Medium")}</p>
-            <button class="action" onclick="toggleTask(${i})">
-              ${task.done ? "Mark as active" : "Complete"}
-            </button>
-            <button class="action" onclick="deleteTask(${i})">
-              Delete
-            </button>
-          </div>
-        `).join("")
-        : "<p class='muted'>No tasks yet. Add your first task above.</p>"
-      }
-    </div>`;
+     <h2>Today's activities</h2>
+
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0">
+  <button class="action" onclick="setTaskFilter('All')">All</button>
+  <button class="action" onclick="setTaskFilter('Active')">Active</button>
+  <button class="action" onclick="setTaskFilter('Completed')">Completed</button>
+</div>
+
+${
+  data.tasks.length
+  ? data.tasks.map((task,i)=>({task,i}))
+    .filter(({task}) =>
+      !data.taskFilter ||
+      data.taskFilter === "All" ||
+      (data.taskFilter === "Active" && !task.done) ||
+      (data.taskFilter === "Completed" && task.done)
+    )
+    .map(({task,i})=>`
+      <div class="card">
+        <p>${task.done ? "✓" : "○"} ${escapeHTML(task.text)}</p>
+        ${task.date ? "<p class='muted'>Deadline: " + escapeHTML(task.date) + "</p>" : ""}
+        <p class="muted">Priority: ${escapeHTML(task.priority || "Medium")}</p>
+        <button class="action" onclick="toggleTask(${i})">
+          ${task.done ? "Mark as active" : "Complete"}
+        </button>
+        <button class="action" onclick="deleteTask(${i})">Delete</button>
+      </div>
+    `).join("")
+  : "<p class='muted'>No tasks yet. Add your first task above.</p>"
+}
+</div>`;
+      
 }
 else if(current==="Projects"||current==="Goals"||current==="Library")collection(a,current);
 else if(current==="History")a.innerHTML=`<div class="eyebrow">YOUR ACTIVITY</div><h1>Conversation history</h1><p>Return to previous conversations.</p>${list(data.history,"history")}`;
