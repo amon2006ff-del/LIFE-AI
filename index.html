@@ -259,6 +259,44 @@ ${tile("◎","Goals","Move with intention","Goals")}
 ${tile("▤","Library","Your saved knowledge","Library")}
 ${tile("◷","History","Return to your thoughts","History")}
 </div>`;
+  else if(current==="Organizer"){
+  data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+  a.innerHTML=`
+    <div class="eyebrow">YOUR DAILY LIFE</div>
+    <h1>Your day. Organized.</h1>
+    <p>Plan your tasks and keep moving forward.</p>
+
+    <div class="card">
+      <h2>My tasks</h2>
+      <input id="organizerTaskInput"
+        type="text"
+        placeholder="What do you need to do?">
+
+      <button class="action" onclick="addTask()">
+        + Add task
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>Today's activities</h2>
+      ${
+        data.tasks.length
+        ? data.tasks.map((task,i)=>`
+          <div class="card">
+            <p>${task.done ? "✓" : "○"} ${escapeHTML(task.text)}</p>
+            <button class="action" onclick="toggleTask(${i})">
+              ${task.done ? "Mark as active" : "Complete"}
+            </button>
+            <button class="action" onclick="deleteTask(${i})">
+              Delete
+            </button>
+          </div>
+        `).join("")
+        : "<p class='muted'>No tasks yet. Add your first task above.</p>"
+      }
+    </div>`;
+}
 else if(current==="Projects"||current==="Goals"||current==="Library")collection(a,current);
 else if(current==="History")a.innerHTML=`<div class="eyebrow">YOUR ACTIVITY</div><h1>Conversation history</h1><p>Return to previous conversations.</p>${list(data.history,"history")}`;
   else if(current==="Memory")a.innerHTML=`
