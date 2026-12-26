@@ -461,20 +461,40 @@ function list(items,key){if(!items.length)return `<div class="card muted">Nothin
 function removeItem(key,i){data[key].splice(i,1);save();render()}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function sendMessage(){
-  let box = document.getElementById("message");
-  let v = box.value.trim();
+  const box = document.getElementById("message");
+  const chat = document.getElementById("chatMessages");
+  const v = box.value.trim();
 
-  if(!v) return;
+  if(!v || box.disabled) return;
 
-  const reply = document.getElementById("reply");
+  const conversationHistory = [...(data.messages || [])];
 
+  box.value = "";
   box.disabled = true;
 
-  reply.innerHTML = `
-    <div class="card">
-      <div class="eyebrow">LIFE AI</div>
-      <p>Thinking...</p>
-    </div>`;
+  const userMessage = document.createElement("div");
+  userMessage.className = "chat-message user";
+  userMessage.textContent = v;
+  chat.appendChild(userMessage);
+
+  const assistantMessage = document.createElement("div");
+  assistantMessage.className = "chat-message assistant";
+  assistantMessage.textContent = "Thinking...";
+  chat.appendChild(assistantMessage);
+
+  assistantMessage.scrollIntoView({
+    behavior: "smooth",
+    block: "end"
+  });
+
+  data.messages = Array.isArray(data.messages) ? data.messages : [];
+
+  data.messages.push({
+    role: "user",
+    content: v
+  });
+
+  save();
 
   try {
     const response = await fetch(
@@ -485,39 +505,41 @@ async function sendMessage(){
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-  message: v,
-  history: data.messages || [],
-  memory: data.memory || []
-})
+          message: v,
+          history: conversationHistory,
+          memory: data.memory || []
+        })
       }
     );
 
     const result = await response.json();
 
-    if (!response.ok) {
-  throw new Error(result.error || "Request failed");
-}
+    if(!response.ok){
+      throw new Error(result.error || "Request failed");
+    }
 
-const rememberMatch = v.match(/(?:ține minte că|remember that)\s*(.+)/i);
+    const rememberMatch = v.match(
+      /(?:ține minte că|remember that)\s*(.+)/i
+    );
 
-if (rememberMatch) {
-  const fact = rememberMatch[1].trim();
+    if(rememberMatch){
+      const fact = rememberMatch[1].trim();
 
-  if (fact && !data.memory.includes(fact)) {
-    data.memory.push(fact);
-    save();
-  }
-}
+      if(fact && !data.memory.includes(fact)){
+        data.memory.push(fact);
+      }
+    }
 
-data.messages = Array.isArray(data.messages) ? data.messages : [];
+    assistantMessage.textContent = result.reply;
 
-data.messages.push(
-  { role: "user", content: v },
-  { role: "assistant", content: result.reply }
-);
+    data.messages.push({
+      role: "assistant",
+      content: result.reply
+    });
 
-data.messages = data.messages.slice(-20);
-save();
+    data.messages = data.messages.slice(-20);
+
+    data.history = Array.isArray(data.history) ? data.history : [];
 
     data.history.unshift({
       text: v,
@@ -526,25 +548,15 @@ save();
 
     save();
 
-    reply.innerHTML = `
-      <div class="card">
-        <div class="eyebrow">LIFE AI RESPONSE</div>
-        <p>${escapeHTML(result.reply)}</p>
-      </div>`;
-
-    box.value = "";
-
   } catch(error) {
-    reply.innerHTML = `
-      <div class="card">
-        <div class="eyebrow">CONNECTION ERROR</div>
-        <p>Unable to connect. Please try again.</p>
-      </div>`;
+    assistantMessage.textContent =
+      "Unable to connect. Please try again.";
 
     console.error(error);
 
   } finally {
     box.disabled = false;
+    box.focus();
   }
 }
 function openAuth(){document.getElementById("modal").classList.add("open")}
