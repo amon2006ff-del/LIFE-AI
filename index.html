@@ -26,7 +26,19 @@ p{color:var(--muted);line-height:1.6}
 .tile{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;text-align:left;color:var(--white);min-height:110px}
 .tile b{display:block;font:19px Georgia,serif;margin:13px 0 5px}
 .tile span{font-size:12px;color:var(--muted)}
-.chatbox{border:1px solid #44454a;background:var(--panel);border-radius:17px;padding:13px;margin-top:25px}
+.chatbox{
+  position:fixed;
+  top:65px;
+  bottom:115px;
+  left:0;
+  right:0;
+  background:transparent;
+  border:none;
+  border-radius:0;
+  padding:0 18px;
+  margin:0;
+  overflow-y:auto;
+}
 textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color:var(--white);border:0;outline:0;padding:8px}
 .send{background:var(--silver);color:#171719;border:0;border-radius:11px;padding:11px 17px;font-weight:600}
 .chatrow{display:flex;justify-content:space-between;align-items:center}
@@ -34,7 +46,10 @@ textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color
   display:flex;
   flex-direction:column;
   gap:18px;
-  padding:20px 0;
+  padding:20px 0 120px;
+  min-height:60vh;
+  overflow-y:auto;
+  scroll-behavior:smooth;
 }
 
 .chat-message{
@@ -62,18 +77,20 @@ textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color
 }
 
 .chat-composer{
-  position:sticky;
-  bottom:12px;
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:17px;
-  padding:10px;
-  z-index:2;
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#17181b;
+  border-top:1px solid var(--line);
+  padding:12px 18px calc(18px + env(safe-area-inset-bottom));
+  z-index:100;
 }
 
 .chat-composer textarea{
+  width:100%;
   min-height:55px;
-  max-height:150px;
+  max-height:130px;
 }
 
 #reply{
@@ -328,96 +345,28 @@ function deleteTask(index){
 }
 function render(){
 nav();let a=document.getElementById("app");
-if(current==="Assistant")a.innerHTML=`
-<div class="eyebrow">A MORE INTELLIGENT WAY TO LIVE</div>
-<h1>Your life.<br><i>In better focus.</i></h1>
-<p>A personal space to think clearly, plan confidently and move forward.</p>
-
-<div class="chatbox">
-  <div class="eyebrow">LIFE AI ASSISTANT</div>
-
-  <div id="chatMessages" class="chat-messages">
-    ${(data.messages || []).map(m=>`
-      <div class="chat-message ${m.role==="user"?"user":"assistant"}">${escapeHTML(m.content)}</div>
-    `).join("")}
-  </div>
-
-  <div class="chat-composer">
-    <textarea id="message" placeholder="What would you like to work on today?"></textarea>
-    <div class="chatrow">
-      <span class="muted">Your personal intelligence</span>
-      <button class="send" onclick="sendMessage()">Send ↗</button>
-    </div>
-  </div>
-</div>
-
-<div id="reply"></div>
-
-<div class="eyebrow" style="margin-top:30px">YOUR PERSONAL SPACE</div>
-<div class="grid">
-${tile("▧","Projects","Organise your ideas","Projects")}
-${tile("◎","Goals","Move with intention","Goals")}
-${tile("▤","Library","Your saved knowledge","Library")}
-${tile("◷","History","Return to your thoughts","History")}
-</div>`;
-else if(current==="Organizer"){
-  data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
-
+if(current==="Assistant"){
   a.innerHTML=`
-    <div class="eyebrow">YOUR DAILY LIFE</div>
-    <h1>Your day. Organized.</h1>
-    <p>Plan your tasks and keep moving forward.</p>
+    <div class="eyebrow">LIFE AI</div>
 
-    <div class="card">
-      <h2>My tasks</h2>
-      <input id="organizerTaskInput"
-        type="text"
-        placeholder="What do you need to do?">
-<input id="organizerTaskDate" type="date" class="field">
-<select id="organizerTaskPriority" class="field">
-  <option value="Low">Low priority</option>
-  <option value="Medium" selected>Medium priority</option>
-  <option value="High">High priority</option>
-</select>
-      <button class="action" onclick="addTask()">
-        + Add task
-      </button>
+    <div class="chatbox">
+      <div id="chatMessages" class="chat-messages">
+        ${(data.messages || []).map(m=>`
+          <div class="chat-message ${m.role==="user"?"user":"assistant"}">${escapeHTML(m.content)}</div>
+        `).join("")}
+      </div>
     </div>
 
-    <div class="card">
-     <h2>Today's activities</h2>
-
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin:15px 0">
-  <button class="action" onclick="setTaskFilter('All')">All</button>
-  <button class="action" onclick="setTaskFilter('Active')">Active</button>
-  <button class="action" onclick="setTaskFilter('Completed')">Completed</button>
-</div>
-
-${
-  data.tasks.length
-  ? data.tasks.map((task,i)=>({task,i}))
-    .filter(({task}) =>
-      !data.taskFilter ||
-      data.taskFilter === "All" ||
-      (data.taskFilter === "Active" && !task.done) ||
-      (data.taskFilter === "Completed" && task.done)
-    )
-    .map(({task,i})=>`
-      <div class="card">
-        <p>${task.done ? "✓" : "○"} ${escapeHTML(task.text)}</p>
-        ${task.date ? "<p class='muted'>Deadline: " + escapeHTML(task.date) + "</p>" : ""}
-        <p class="muted">Priority: ${escapeHTML(task.priority || "Medium")}</p>
-        <button class="action" onclick="toggleTask(${i})">
-          ${task.done ? "Mark as active" : "Complete"}
-        </button>
-        <button class="action" onclick="deleteTask(${i})">Delete</button>
+    <div class="chat-composer">
+      <textarea id="message" placeholder="Message LIFE AI..."></textarea>
+      <div class="chatrow">
+        <span class="muted">Your personal intelligence</span>
+        <button class="send" onclick="sendMessage()">Send ↗</button>
       </div>
-    `).join("")
-  : "<p class='muted'>No tasks yet. Add your first task above.</p>"
+    </div>
+  `;
 }
-</div>`;
-      
-}
+else if(current==="Organizer"){
 else if(current==="Projects"||current==="Goals"||current==="Library")collection(a,current);
 else if(current==="History")a.innerHTML=`<div class="eyebrow">YOUR ACTIVITY</div><h1>Conversation history</h1><p>Return to previous conversations.</p>${list(data.history,"history")}`;
   else if(current==="Memory")a.innerHTML=`
