@@ -390,9 +390,45 @@ if(current==="Assistant"){
 
     <div class="chatbox">
       <div id="chatMessages" class="chat-messages">
+
+        ${(!data.messages || data.messages.length === 0) ? `
+          <div id="welcomeHero" style="
+            text-align:center;
+            padding:100px 10px 40px;
+            margin:auto 0;
+          ">
+            <div style="
+              color:#99999f;
+              letter-spacing:6px;
+              font-size:11px;
+              margin-bottom:22px;
+            ">A MORE INTELLIGENT WAY TO LIVE</div>
+
+            <h1 style="
+              font-family:Impact,'Arial Black',sans-serif;
+              font-size:48px;
+              line-height:1.05;
+              letter-spacing:-1px;
+              color:#F1EEE8;
+              transform:skew(-4deg);
+              margin:0;
+            ">
+              YOUR LIFE.<br>
+              IN BETTER FOCUS.
+            </h1>
+
+            <p style="
+              color:#99999f;
+              font-size:14px;
+              margin-top:22px;
+            ">Your personal intelligence starts here.</p>
+          </div>
+        ` : ""}
+
         ${(data.messages || []).map(m=>`
           <div class="chat-message ${m.role==="user"?"user":"assistant"}">${escapeHTML(m.content)}</div>
         `).join("")}
+
       </div>
     </div>
 
