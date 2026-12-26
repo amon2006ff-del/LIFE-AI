@@ -30,6 +30,55 @@ p{color:var(--muted);line-height:1.6}
 textarea{width:100%;resize:vertical;min-height:76px;background:transparent;color:var(--white);border:0;outline:0;padding:8px}
 .send{background:var(--silver);color:#171719;border:0;border-radius:11px;padding:11px 17px;font-weight:600}
 .chatrow{display:flex;justify-content:space-between;align-items:center}
+  .chat-messages{
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+  padding:20px 0;
+}
+
+.chat-message{
+  max-width:85%;
+  padding:13px 16px;
+  border-radius:16px;
+  line-height:1.6;
+  font-size:14px;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+
+.chat-message.user{
+  align-self:flex-end;
+  background:#303136;
+  color:var(--white);
+  border:1px solid #44454a;
+}
+
+.chat-message.assistant{
+  align-self:flex-start;
+  color:var(--white);
+  background:var(--panel);
+  border:1px solid var(--line);
+}
+
+.chat-composer{
+  position:sticky;
+  bottom:12px;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:10px;
+  z-index:2;
+}
+
+.chat-composer textarea{
+  min-height:55px;
+  max-height:150px;
+}
+
+#reply{
+  scroll-margin-bottom:100px;
+}
 .sectiontop{display:flex;justify-content:space-between;align-items:center}
 .action{background:transparent;color:var(--silver);border:1px solid var(--line);border-radius:10px;padding:10px 13px}
 .item{padding:15px 0;border-bottom:1px solid var(--line)}
