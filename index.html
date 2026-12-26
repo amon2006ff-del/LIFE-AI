@@ -239,6 +239,36 @@ function clearMemory(){
   } catch(error) {
     alert(error.message);
   }
+}function addTask(){
+  const input = document.getElementById("organizerTaskInput");
+  const value = input.value.trim();
+
+  if(!value) return;
+
+  data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
+
+  data.tasks.push({
+    text: value,
+    done: false,
+    createdAt: new Date().toISOString()
+  });
+
+  save();
+  render();
+}
+
+function toggleTask(index){
+  data.tasks[index].done = !data.tasks[index].done;
+  save();
+  render();
+}
+
+function deleteTask(index){
+  if(!confirm("Delete this task?")) return;
+
+  data.tasks.splice(index, 1);
+  save();
+  render();
 }
 function render(){
 nav();let a=document.getElementById("app");
