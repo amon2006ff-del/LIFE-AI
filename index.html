@@ -242,16 +242,17 @@ function clearMemory(){
   function addTask(){
   const input = document.getElementById("organizerTaskInput");
   const value = input.value.trim();
-
+const date = document.getElementById("organizerTaskDate").value;
   if(!value) return;
 
   data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
 
   data.tasks.push({
-    text: value,
-    done: false,
-    createdAt: new Date().toISOString()
-  });
+  text: value,
+  date: date,
+  done: false,
+  createdAt: new Date().toISOString()
+});
 
   save();
   render();
@@ -302,7 +303,7 @@ ${tile("◷","History","Return to your thoughts","History")}
       <input id="organizerTaskInput"
         type="text"
         placeholder="What do you need to do?">
-
+<input id="organizerTaskDate" type="date" class="field">
       <button class="action" onclick="addTask()">
         + Add task
       </button>
