@@ -332,12 +332,27 @@ if(current==="Assistant")a.innerHTML=`
 <div class="eyebrow">A MORE INTELLIGENT WAY TO LIVE</div>
 <h1>Your life.<br><i>In better focus.</i></h1>
 <p>A personal space to think clearly, plan confidently and move forward.</p>
+
 <div class="chatbox">
-<div class="eyebrow">LIFE AI ASSISTANT</div>
-<textarea id="message" placeholder="What would you like to work on today?"></textarea>
-<div class="chatrow"><span class="muted">Your personal intelligence</span><button class="send" onclick="sendMessage()">Send ↗</button></div>
+  <div class="eyebrow">LIFE AI ASSISTANT</div>
+
+  <div id="chatMessages" class="chat-messages">
+    ${(data.messages || []).map(m=>`
+      <div class="chat-message ${m.role==="user"?"user":"assistant"}">${escapeHTML(m.content)}</div>
+    `).join("")}
+  </div>
+
+  <div class="chat-composer">
+    <textarea id="message" placeholder="What would you like to work on today?"></textarea>
+    <div class="chatrow">
+      <span class="muted">Your personal intelligence</span>
+      <button class="send" onclick="sendMessage()">Send ↗</button>
+    </div>
+  </div>
 </div>
+
 <div id="reply"></div>
+
 <div class="eyebrow" style="margin-top:30px">YOUR PERSONAL SPACE</div>
 <div class="grid">
 ${tile("▧","Projects","Organise your ideas","Projects")}
@@ -345,7 +360,7 @@ ${tile("◎","Goals","Move with intention","Goals")}
 ${tile("▤","Library","Your saved knowledge","Library")}
 ${tile("◷","History","Return to your thoughts","History")}
 </div>`;
-  else if(current==="Organizer"){
+else if(current==="Organizer"){
   data.tasks = Array.isArray(data.tasks) ? data.tasks : [];
 
   a.innerHTML=`
