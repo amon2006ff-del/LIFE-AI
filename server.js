@@ -39,8 +39,79 @@ app.post("/api/chat", async (req, res) => {
         error: "Please enter a message."
       });
     }
+const authHeader = req.headers.authorization || "";
+const token = authHeader.startsWith("Bearer ")
+  ? authHeader.slice(7)
+  : "";
 
+if(!token){
+  return res.status(401).json({
+    error: "Authentication required."
+  });
+}
 
+const { data: userData, error: authError } =
+  await supabaseAdmin.auth.getUser(token);
+
+if(authError || !userData.user){
+  return res.status(401).json({
+    error: "Invalid session."
+  });
+}
+
+const { data: cloudRecord, error: cloudError } =
+  await supabaseAdmin
+    .from("lifeai_data")
+    .select("data")
+    .eq("user_id", userData.user.id)
+    .maybeSingle();
+
+if(cloudError) throw cloudError;
+
+const archivedConversations =
+  Array.isArray(cloudRecord?.data?.conversations)
+    ? cloudRecord.data.conversations
+    : [];
+const queryWords = message
+  .toLowerCase()
+  .split(/[^a-zăâîșț0-9]+/i)
+  .filter(word => word.length > 4);
+
+const safeRecall = archivedConversations
+  .map(conversation => {
+    const messages = Array.isArray(conversation.messages)
+      ? conversation.messages
+      : [];
+
+    const searchableText = [
+      conversation.title || "",
+      ...messages.map(item => item.content || "")
+    ].join(" ").toLowerCase();
+
+    const score = queryWords.reduce(
+      (total, word) =>
+        total + (searchableText.includes(word) ? 1 : 0),
+      0
+    );
+
+    return { conversation, messages, score };
+  })
+  .filter(item => item.score > 0)
+  .sort((a, b) => b.score - a.score)
+  .slice(0, 3)
+  .map(item => ({
+    title: item.conversation.title || "Previous conversation",
+    messages: item.messages
+      .filter(message =>
+        ["user", "assistant"].includes(message.role) &&
+        typeof message.content === "string"
+      )
+      .slice(-6)
+      .map(message => ({
+        role: message.role,
+        content: message.content.slice(0, 1200)
+      }))
+  }));
     const safeHistory = Array.isArray(history)
       ? history.slice(-10).filter(item =>
           ["user", "assistant"].includes(item.role) &&
@@ -70,7 +141,22 @@ app.post("/api/chat", async (req, res) => {
       }]
     }]
   : []),
-        ...safeHistory.map(item => ({
+ ...(safeRecall.length
+  ? [{
+      role: "user",
+      parts: [{
+        text:
+          "Relevant context from previous conversations with this user:\n" +
+          safeRecall.map(conversation =>
+            "Conversation: " + conversation.title + "\n" +
+            conversation.messages.map(item =>
+              item.role + ": " + item.content
+            ).join("\n")
+          ).join("\n\n")
+      }]
+    }]
+  : []),     
+                 ...safeHistory.map(item => ({
           role: item.role === "assistant" ? "model" : "user",
           parts: [{ text: item.content }]
         })),
